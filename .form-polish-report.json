@@ -1,0 +1,36 @@
+{
+  "entities": {
+    "Spielorte": {
+      "placeholders_set": 6,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten eines Spielorts ohne numerische Felder, daher keine Formeln."
+    },
+    "Veranstaltungen": {
+      "placeholders_set": 6,
+      "defaults_keys": [
+        "beginn"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formel, da es nur ein Beginn-Datum und eine Plätzezahl gibt, aber keine Preise, Datumspaare oder Mengen zum Verrechnen."
+    },
+    "Programmpunkte": {
+      "placeholders_set": 6,
+      "defaults_keys": [
+        "beginn"
+      ],
+      "computed_keys": [
+        "_programmpunkt_dauer_stunden"
+      ],
+      "reason": "Beginn und Ende bilden ein Paar, daher eine Dauer in Stunden als virtuelles Feld für die Zusammenfassung; es gibt kein reales Dauerfeld und keinen Preis."
+    },
+    "Anmeldungen": {
+      "placeholders_set": 5,
+      "defaults_keys": [
+        "anzahl_personen"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formel, da es kein Datumspaar und keinen Preis über applookup gibt; max_plaetze ist nur eine Kapazität, kein Preis, und die Anzahl Personen wird direkt eingegeben."
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "SpielorteDialog.tsx": {
+    "bezeichnung": "z. B. Stadttheater Mitte",
+    "strasse": "z. B. Hauptstraße",
+    "hausnummer": "z. B. 12a",
+    "postleitzahl": "z. B. 10115",
+    "ort": "z. B. Berlin",
+    "barrierefreiheit": "Z. B. Rampe, Aufzug, Behindertenparkplatz"
+  },
+  "VeranstaltungenDialog.tsx": {
+    "titel": "z. B. Sommerkonzert im Park",
+    "sparte": "z. B. Konzert, Lesung",
+    "beschreibung": "Worum geht es kurz?",
+    "beginn": "Wann beginnt die Veranstaltung?",
+    "max_plaetze": "z. B. 120",
+    "kontakt_email": "z. B. info@beispiel.de"
+  },
+  "ProgrammpunkteDialog.tsx": {
+    "veranstaltung": "Welche Veranstaltung?",
+    "titel": "z. B. Eröffnungskonzert",
+    "beginn": "Wann beginnt der Programmpunkt?",
+    "ende": "Wann endet er?",
+    "spielort": "Welcher Spielort?",
+    "beschreibung": "Was erwartet die Gäste?"
+  },
+  "AnmeldungenDialog.tsx": {
+    "veranstaltung": "Welche Veranstaltung?",
+    "vorname": "z. B. Anna",
+    "nachname": "z. B. Müller",
+    "email": "z. B. anna.mueller@beispiel.de",
+    "anzahl_personen": "z. B. 2"
+  }
+}

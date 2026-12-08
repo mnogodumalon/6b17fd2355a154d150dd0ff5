@@ -1,0 +1,34 @@
+{
+  "pages": {
+    "en": {
+      "Alle Sparten": "All categories",
+      "Alle Veranstaltungen haben Programmpunkte.": "All events have program items.",
+      "Als Nächstes: {0} — bei {1} sind mehr Personen angemeldet als Plätze da sind.": "Next up: {0} — {1} has more registrations than available spots.",
+      "Als Nächstes: {0}. {1} von {2} Plätzen sind belegt.": "Next up: {0}. {1} of {2} spots are taken.",
+      "Anmeldelink": "Registration link",
+      "Anmeldelink & QR-Code": "Registration link & QR code",
+      "Anmeldung erfassen": "Record registration",
+      "Die letzten Veranstaltungen waren {0}.": "The most recent events were {0}.",
+      "Ergänzen": "Add",
+      "Erste Veranstaltung anlegen": "Create first event",
+      "Fast ausgebucht": "Almost full",
+      "Keine Veranstaltung passt zu diesem Filter.": "No event matches this filter.",
+      "Kommend": "Upcoming",
+      "Lege die erste Veranstaltung der Kulturtage an.": "Create the first event of the Culture Days.",
+      "Neueste Anmeldungen": "Latest registrations",
+      "Noch keine Anmeldungen.": "No registrations yet.",
+      "Noch keine Veranstaltungen — starte mit der ersten und ergänze danach Programmpunkte.": "No events yet — start with the first one and add program items afterwards.",
+      "Ohne Programm": "No program",
+      "Ohne Programmpunkte": "Without program items",
+      "Personen": "People",
+      "Plätze belegt": "Spots taken",
+      "Programmpunkte ergänzen": "Add program items",
+      "Veranstaltung anlegen": "Create event",
+      "Veranstaltung suchen": "Search event",
+      "{0} ist überbucht: {1} Personen für {2} Plätze.": "{0} is overbooked: {1} people for {2} spots.",
+      "{0} und weitere sind überbucht.": "{0} and others are overbooked.",
+      "Überbuchte anzeigen": "Show overbooked"
+    }
+  },
+  "v": 1
+}

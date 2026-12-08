@@ -1,0 +1,435 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Die Kulturtage der Stadt werden an einem Ort verwaltet: etwa 40 Veranstaltungen an zehn Tagen mit Sparte, Beginn und begrenzter Platzzahl, dazu mehrere Programmpunkte je Veranstaltung mit Uhrzeit, Titel und Spielort. Eine öffentliche Programmübersicht zeigt alle Programmpunkte mit Suche, Filter nach Sparte und einer Karte der Spielorte. Für jede Veranstaltung gibt es einen eigenen Anmeldelink für den Newsletter: Dort sieht man die Veranstaltung samt Programmpunkten und meldet sich mit Name, E-Mail und Anzahl Personen an, solange Plätze frei sind.",
+    "outside_users": [
+      {
+        "who": "Besucher des Programms",
+        "does": "stöbern in der Programmübersicht, suchen und filtern nach Sparte, sehen Spielorte auf der Karte"
+      },
+      {
+        "who": "Anmeldende Gäste",
+        "does": "öffnen den Anmeldelink einer Veranstaltung und melden sich mit Name, E-Mail und Anzahl Personen an"
+      }
+    ],
+    "roles": [
+      "Organisationsteam der Kulturtage"
+    ],
+    "main_tasks": [
+      "Veranstaltungen, Programmpunkte und Spielorte pflegen",
+      "Anmeldungen und freie Plätze im Blick behalten",
+      "Anmeldelinks je Veranstaltung verschicken"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Organisationsteam der Kulturtage",
+        "role": "datenverarbeitung",
+        "apps": [
+          "veranstaltungen",
+          "programmpunkte",
+          "spielorte",
+          "anmeldungen"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "veranstaltung-anlegen",
+      "label": {
+        "de": "Veranstaltung mit Programmpunkten anlegen",
+        "en": "Create event with program items"
+      },
+      "description": "Legt eine Veranstaltung samt ihren Programmpunkten (Uhrzeit, Titel, Spielort) in einem Zug an.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "veranstaltungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "titel": "user",
+            "sparte": "user",
+            "beschreibung": "user",
+            "beginn": "user",
+            "max_plaetze": "user",
+            "kontakt_email": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "programmpunkte",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "veranstaltung": "picked",
+            "titel": "user",
+            "beginn": "user",
+            "ende": "user",
+            "spielort": "picked",
+            "beschreibung": "user"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `veranstaltung-anlegen` — Veranstaltung mit Programmpunkten anlegen\nLegt eine Veranstaltung samt ihren Programmpunkten (Uhrzeit, Titel, Spielort) in einem Zug an.\n\n## Your hook — import it, never rebuild what it owns\n`import { useVeranstaltungAnlegenFlow } from '@/lib/journey/flows/VeranstaltungAnlegen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: veranstaltung, spielort), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Titel, Sparte, Kurzbeschreibung, Beginn, maximale Plätze und Kontakt-E-Mail der Veranstaltung erfassen\n2. Mehrere Programmpunkte mit Beginn, Ende, Titel und Beschreibung erfassen\n3. Für jeden Programmpunkt den Spielort aus der Liste der Spielorte wählen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `veranstaltungen`:\n    - `titel`: the user enters it (bind it through the layer: form.field/…)\n    - `sparte`: the user enters it (bind it through the layer: form.field/…)\n    - `beschreibung`: the user enters it (bind it through the layer: form.field/…)\n    - `beginn`: the user enters it (bind it through the layer: form.field/…)\n    - `max_plaetze`: the user enters it (bind it through the layer: form.field/…)\n    - `kontakt_email`: the user enters it (bind it through the layer: form.field/…)\n- creates `programmpunkte` — SEVERAL per run: `flow.lists.programmpunkte` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.programmpunkte}>` on their own step; the plan creates one record per entry:\n    - `veranstaltung`: from the record the user picks in this flow\n    - `titel`: the user enters it (bind it through the layer: form.field/…)\n    - `beginn`: the user enters it (bind it through the layer: form.field/…)\n    - `ende`: the user enters it (bind it through the layer: form.field/…)\n    - `spielort`: from the record the user picks in this flow\n    - `beschreibung`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `spielorte` columns bezeichnung, ort\n\n## Success page\n- shows: `veranstaltungen.titel`, `veranstaltungen.beginn`, `veranstaltungen.max_plaetze`\n- next flows to offer: `anmeldung-erfassen`\n\n## Never write these — another flow or a tool owns them\n- `anmeldungen.veranstaltung` (owner: intent `anmeldung-erfassen`)\n- `anmeldungen.vorname` (owner: intent `anmeldung-erfassen`)\n- `anmeldungen.nachname` (owner: intent `anmeldung-erfassen`)\n- `anmeldungen.email` (owner: intent `anmeldung-erfassen`)\n- `anmeldungen.anzahl_personen` (owner: intent `anmeldung-erfassen`)\n"
+    },
+    {
+      "slug": "programmpunkte-ergaenzen",
+      "label": {
+        "de": "Programmpunkte ergänzen",
+        "en": "Add program items"
+      },
+      "description": "Fügt einer bestehenden Veranstaltung weitere Programmpunkte hinzu.",
+      "priority": "nice",
+      "writes": [
+        {
+          "entity": "programmpunkte",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "veranstaltung": "picked",
+            "titel": "user",
+            "beginn": "user",
+            "ende": "user",
+            "spielort": "picked",
+            "beschreibung": "user"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `programmpunkte-ergaenzen` — Programmpunkte ergänzen\nFügt einer bestehenden Veranstaltung weitere Programmpunkte hinzu.\n\n## Your hook — import it, never rebuild what it owns\n`import { useProgrammpunkteErgaenzenFlow } from '@/lib/journey/flows/ProgrammpunkteErgaenzen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: veranstaltung, spielort), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Veranstaltung wählen\n2. Mehrere Programmpunkte mit Beginn, Ende, Titel erfassen\n3. Spielort je Programmpunkt wählen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `programmpunkte` — SEVERAL per run: `flow.lists.programmpunkte` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.programmpunkte}>` on their own step; the plan creates one record per entry:\n    - `veranstaltung`: from the record the user picks in this flow\n    - `titel`: the user enters it (bind it through the layer: form.field/…)\n    - `beginn`: the user enters it (bind it through the layer: form.field/…)\n    - `ende`: the user enters it (bind it through the layer: form.field/…)\n    - `spielort`: from the record the user picks in this flow\n    - `beschreibung`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `veranstaltungen` columns titel, sparte, beginn\n- `spielorte` columns bezeichnung, ort\n\n## Success page\n- shows: `programmpunkte.titel`, `programmpunkte.beginn`\n\n## Never write these — another flow or a tool owns them\n- `veranstaltungen.titel` (owner: intent `veranstaltung-anlegen`)\n- `veranstaltungen.sparte` (owner: intent `veranstaltung-anlegen`)\n- `veranstaltungen.beschreibung` (owner: intent `veranstaltung-anlegen`)\n- `veranstaltungen.beginn` (owner: intent `veranstaltung-anlegen`)\n- `veranstaltungen.max_plaetze` (owner: intent `veranstaltung-anlegen`)\n- `veranstaltungen.kontakt_email` (owner: intent `veranstaltung-anlegen`)\n- `anmeldungen.veranstaltung` (owner: intent `anmeldung-erfassen`)\n- `anmeldungen.vorname` (owner: intent `anmeldung-erfassen`)\n- `anmeldungen.nachname` (owner: intent `anmeldung-erfassen`)\n- `anmeldungen.email` (owner: intent `anmeldung-erfassen`)\n- `anmeldungen.anzahl_personen` (owner: intent `anmeldung-erfassen`)\n"
+    },
+    {
+      "slug": "anmeldung-erfassen",
+      "label": {
+        "de": "Anmeldung erfassen",
+        "en": "Record registration"
+      },
+      "description": "Erfasst eine Anmeldung für eine Veranstaltung, z. B. telefonisch, und prüft die freien Plätze.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "anmeldungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "veranstaltung": "picked",
+            "vorname": "user",
+            "nachname": "user",
+            "email": "user",
+            "anzahl_personen": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `anmeldung-erfassen` — Anmeldung erfassen\nErfasst eine Anmeldung für eine Veranstaltung, z. B. telefonisch, und prüft die freien Plätze.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAnmeldungErfassenFlow } from '@/lib/journey/flows/AnmeldungErfassen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: veranstaltung), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Veranstaltung wählen\n2. Vorname, Nachname, E-Mail und Anzahl Personen erfassen\n3. Freie Plätze werden vor dem Speichern geprüft\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `anmeldungen`:\n    - `veranstaltung`: from the record the user picks in this flow\n    - `vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `email`: the user enters it (bind it through the layer: form.field/…)\n    - `anzahl_personen`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `veranstaltungen` columns titel, sparte, beginn, max_plaetze\n\n## Checks BEFORE the write (block the submit with the message when they fail) — pass them as the hook's `check` option (fresh reads; return the message that refuses, or null): never call useJourneySubmit yourself\n- stock_sufficient (stock=`veranstaltungen.max_plaetze`, quantity=`anmeldungen.anzahl_personen`) — message: „Für diese Veranstaltung sind nicht genug Plätze frei.“\n\n## Success page\n- shows: `anmeldungen.nachname`, `anmeldungen.anzahl_personen`\n\n## Never write these — another flow or a tool owns them\n- `veranstaltungen.titel` (owner: intent `veranstaltung-anlegen`)\n- `veranstaltungen.sparte` (owner: intent `veranstaltung-anlegen`)\n- `veranstaltungen.beschreibung` (owner: intent `veranstaltung-anlegen`)\n- `veranstaltungen.beginn` (owner: intent `veranstaltung-anlegen`)\n- `veranstaltungen.max_plaetze` (owner: intent `veranstaltung-anlegen`)\n- `veranstaltungen.kontakt_email` (owner: intent `veranstaltung-anlegen`)\n- `programmpunkte.veranstaltung` (owner: intent `veranstaltung-anlegen`)\n- `programmpunkte.titel` (owner: intent `veranstaltung-anlegen`)\n- `programmpunkte.beginn` (owner: intent `veranstaltung-anlegen`)\n- `programmpunkte.ende` (owner: intent `veranstaltung-anlegen`)\n- `programmpunkte.spielort` (owner: intent `veranstaltung-anlegen`)\n- `programmpunkte.beschreibung` (owner: intent `veranstaltung-anlegen`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "programmuebersicht",
+      "purpose": "Alle Programmpunkte aller Veranstaltungen für jeden sichtbar, mit Suche und Filter nach Sparte. Die Spielorte erscheinen auf einer Karte.",
+      "designed": true,
+      "view": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "programmpunkte",
+          "columns": [
+            "veranstaltung",
+            "titel",
+            "beginn",
+            "ende",
+            "spielort",
+            "beschreibung"
+          ],
+          "filter": null,
+          "max_records": null
+        },
+        {
+          "entity": "veranstaltungen",
+          "columns": [
+            "titel",
+            "sparte",
+            "beginn",
+            "beschreibung"
+          ],
+          "filter": null,
+          "max_records": null
+        },
+        {
+          "entity": "spielorte",
+          "columns": [
+            "bezeichnung",
+            "strasse",
+            "hausnummer",
+            "postleitzahl",
+            "ort",
+            "standort",
+            "barrierefreiheit"
+          ],
+          "filter": null,
+          "max_records": null
+        }
+      ],
+      "creates": [],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": {
+        "name": "veranstaltung",
+        "entity": "veranstaltungen",
+        "label_field": "titel"
+      },
+      "door_per_record": null,
+      "vote": null,
+      "entry": null,
+      "brief": "# Public page `programmuebersicht` — you draw its view\nAlle Programmpunkte aller Veranstaltungen für jeden sichtbar, mit Suche und Filter nach Sparte. Die Spielorte erscheinen auf einer Karte.\n\n## Your hook — everything the page DOES is in it\n`import { useProgrammuebersichtPage } from '@/lib/journey/pages/Programmuebersicht';` then `const page = useProgrammuebersichtPage();` — reading the records, the visitor's input, the choices, the checks of the plan, the draft, the send and what was sent are GENERATED from the plan. You write ONLY how the page looks and what it says: `src/pages/public/ProgrammuebersichtView.tsx` with `export default function ProgrammuebersichtView()`. Nothing else, no surface fragment — the page's declaration comes from the plan.\n- The types: `.lane-context.md` → „Designed page hooks“ (`ProgrammuebersichtPage` and the view models it returns).\n- The reference: `src/components/public/DesignedList.tsx` draws the same hook today and stays the page when your view fails its gates. Read it for HOW each part is wired (which block, which prop); make the page better for this visitor and this purpose, never different in what it does.\n- `page.state`: loading · unavailable · missing-link (opened without its link) · ready — every state gets its own screen with a sentence for the visitor; `page.retry()` after unavailable.\n- `page.heading`, `page.lead` (the owner's words), `page.facts` (what the page says about its record) — and `page.list` — the records, search and filters, paging; `page.counters` — the counts the plan names.\n\n## Lists beside the main part — `page.lists`\n- `page.lists.programmpunkte` „Programmpunkte“: `.records` (already narrowed to the linked record and ordered), `.text(r, key)` for a value — a reference reads as its record's name\n- `page.lists.spielorte` „Spielorte“: `.records` (already narrowed to the linked record and ordered), `.text(r, key)` for a value — a reference reads as its record's name\n\n## Rules\n- Never `page.base.port`, never create/update/delete, never fetch, never `@/lib/publicClient`, never useStepForm/useJourneySubmit/useLiveList/useRecordSearch/usePublicPage — check-public refuses them next to the hook.\n- No checks of your own: the hook's send refuses what the plan forbids and names the reason; show it where the reference shows it. A rule from the purpose that the hook does not hold is NOT yours to add — say nothing about it.\n- Every chip and button a thumb presses has a label and is at least 44 px high (`min-h-11`).\n- The words are in the app's language, short, for a visitor who sees this page once.\n- Last step: `node scripts/check-staging.mjs .public-staging/ProgrammuebersichtView.tsx` must print `check-staging: OK`.\n"
+    },
+    {
+      "slug": "veranstaltung-anmelden",
+      "purpose": "Die Seite gehört zu einer Veranstaltung, die im Link benannt ist. Besucher sehen die Veranstaltung mit ihren Programmpunkten und den noch freien Plätzen ohne Daten anderer Gäste. Sie melden sich mit Vorname, Nachname, E-Mail und Anzahl Personen an.",
+      "designed": true,
+      "view": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "veranstaltungen",
+          "columns": [
+            "titel",
+            "sparte",
+            "beginn",
+            "beschreibung",
+            "max_plaetze"
+          ],
+          "filter": null,
+          "max_records": null
+        },
+        {
+          "entity": "programmpunkte",
+          "columns": [
+            "veranstaltung",
+            "titel",
+            "beginn",
+            "ende",
+            "spielort",
+            "beschreibung"
+          ],
+          "filter": null,
+          "max_records": null
+        },
+        {
+          "entity": "spielorte",
+          "columns": [
+            "bezeichnung",
+            "strasse",
+            "hausnummer",
+            "postleitzahl",
+            "ort"
+          ],
+          "filter": null,
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "anmeldungen",
+          "fields": {
+            "veranstaltung": "picked",
+            "vorname": "user",
+            "nachname": "user",
+            "email": "user",
+            "anzahl_personen": "user"
+          },
+          "fixed": {},
+          "multiple": false,
+          "show_when": [],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": {
+        "name": "veranstaltung",
+        "entity": "veranstaltungen",
+        "label_field": "titel"
+      },
+      "door_per_record": {
+        "entity": "veranstaltungen",
+        "param": "tor",
+        "link_param": "veranstaltung",
+        "refs": {
+          "programmpunkte": "veranstaltung",
+          "anmeldungen": "veranstaltung"
+        }
+      },
+      "vote": null,
+      "entry": {
+        "entity": "anmeldungen",
+        "fields": [
+          {
+            "key": "vorname",
+            "required": true
+          },
+          {
+            "key": "nachname",
+            "required": true
+          },
+          {
+            "key": "email",
+            "required": true
+          },
+          {
+            "key": "anzahl_personen",
+            "required": true
+          }
+        ],
+        "linkRef": {
+          "field": "veranstaltung",
+          "preset": true
+        },
+        "shownRef": "veranstaltung",
+        "subject": {
+          "entity": "veranstaltungen",
+          "parentRef": null,
+          "mode": "all",
+          "conditions": [],
+          "maxRecords": null,
+          "title": "titel",
+          "body": [
+            "sparte",
+            "beginn",
+            "beschreibung",
+            "max_plaetze"
+          ],
+          "scopedByDoor": false,
+          "self": true
+        },
+        "keyField": null,
+        "deviceFields": [],
+        "entries": null,
+        "reads": {
+          "veranstaltungen": [
+            "max_plaetze"
+          ],
+          "programmpunkte": [
+            "veranstaltung"
+          ]
+        },
+        "unheld": [],
+        "systemFields": [],
+        "multiRef": null,
+        "parent": null,
+        "children": null,
+        "previews": [],
+        "overview": null,
+        "choices": [
+          {
+            "id": "plaetze-ausreichend-seite",
+            "on": {
+              "part": "main",
+              "field": "veranstaltung"
+            },
+            "source": {
+              "kind": "shown"
+            },
+            "taken": {
+              "entity": "anmeldungen",
+              "per": "veranstaltung",
+              "keys": [],
+              "free": null,
+              "skip": null
+            },
+            "max": {
+              "each": null,
+              "stock": {
+                "field": "max_plaetze",
+                "mode": "count",
+                "quantity": "anzahl_personen",
+                "waitlist": null
+              },
+              "perSend": null
+            }
+          }
+        ]
+      },
+      "brief": "# Public page `veranstaltung-anmelden` — you draw its view\nDie Seite gehört zu einer Veranstaltung, die im Link benannt ist. Besucher sehen die Veranstaltung mit ihren Programmpunkten und den noch freien Plätzen ohne Daten anderer Gäste. Sie melden sich mit Vorname, Nachname, E-Mail und Anzahl Personen an.\n\n## Your hook — everything the page DOES is in it\n`import { useVeranstaltungAnmeldenPage } from '@/lib/journey/pages/VeranstaltungAnmelden';` then `const page = useVeranstaltungAnmeldenPage();` — reading the records, the visitor's input, the choices, the checks of the plan, the draft, the send and what was sent are GENERATED from the plan. You write ONLY how the page looks and what it says: `src/pages/public/VeranstaltungAnmeldenView.tsx` with `export default function VeranstaltungAnmeldenView()`. Nothing else, no surface fragment — the page's declaration comes from the plan.\n- The types: `.lane-context.md` → „Designed page hooks“ (`VeranstaltungAnmeldenPage` and the view models it returns).\n- The reference: `src/components/public/DesignedEntry.tsx` draws the same hook today and stays the page when your view fails its gates. Read it for HOW each part is wired (which block, which prop); make the page better for this visitor and this purpose, never different in what it does.\n- `page.state`: loading · unavailable · missing-link (opened without its link) · empty (nothing to choose) · open · sent — every state gets its own screen with a sentence for the visitor; `page.retry()` after unavailable.\n- `page.heading`, `page.lead` (the owner's words), `page.facts` (what the page says about its record) — and `page.entry` — the shown record, the visitor's input (`page.entry.form`, its wizard and picks), the send, what was sent, the entries so far.\n\n## What the visitor fills — `anmeldungen`, through `page.entry`\n- `vorname` „Vorname“ (required): `<Bound form={page.entry.form} name=… />`\n- `nachname` „Nachname“ (required): `<Bound form={page.entry.form} name=… />`\n- `email` „E-Mail“ (required): `<Bound form={page.entry.form} name=… />`\n- `anzahl_personen` „Anzahl Personen“ (required): `<Bound form={page.entry.form} name=… />`\n- A field with a custom part (`page.entry.fieldBlock(key)`) and every `page.entry.displayBlocks` entry are drawn through `<CustomSlot>` exactly as the reference does — never redrawn by hand.\n\n## Lists beside the main part — `page.lists`\n- `page.lists.programmpunkte` „Programmpunkte“: `.records` (already narrowed to the linked record and ordered), `.text(r, key)` for a value — a reference reads as its record's name\n- `page.lists.spielorte` „Spielorte“: `.records` (already narrowed to the linked record and ordered), `.text(r, key)` for a value — a reference reads as its record's name\n\n## Rules\n- Never `page.base.port`, never create/update/delete, never fetch, never `@/lib/publicClient`, never useStepForm/useJourneySubmit/useLiveList/useRecordSearch/usePublicPage — check-public refuses them next to the hook.\n- No checks of your own: the hook's send refuses what the plan forbids and names the reason; show it where the reference shows it. A rule from the purpose that the hook does not hold is NOT yours to add — say nothing about it.\n- Every chip and button a thumb presses has a label and is at least 44 px high (`min-h-11`).\n- The words are in the app's language, short, for a visitor who sees this page once.\n- Last step: `node scripts/check-staging.mjs .public-staging/VeranstaltungAnmeldenView.tsx` must print `check-staging: OK`.\n"
+    }
+  ],
+  "tools": [],
+  "covered_by_platform": [
+    {
+      "wish": "Veranstaltungen, Programmpunkte und Spielorte pflegen",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Suche in den Daten für das Team",
+      "feature": "search_filter"
+    },
+    {
+      "wish": "Anmeldungen je Veranstaltung zählen",
+      "feature": "distribution_view"
+    }
+  ],
+  "ownership": {
+    "veranstaltungen": {
+      "titel": "intent:veranstaltung-anlegen",
+      "sparte": "intent:veranstaltung-anlegen",
+      "beschreibung": "intent:veranstaltung-anlegen",
+      "beginn": "intent:veranstaltung-anlegen",
+      "max_plaetze": "intent:veranstaltung-anlegen",
+      "kontakt_email": "intent:veranstaltung-anlegen"
+    },
+    "programmpunkte": {
+      "veranstaltung": "intent:programmpunkte-ergaenzen",
+      "titel": "intent:programmpunkte-ergaenzen",
+      "beginn": "intent:programmpunkte-ergaenzen",
+      "ende": "intent:programmpunkte-ergaenzen",
+      "spielort": "intent:programmpunkte-ergaenzen",
+      "beschreibung": "intent:programmpunkte-ergaenzen"
+    },
+    "anmeldungen": {
+      "veranstaltung": "intent:anmeldung-erfassen",
+      "vorname": "intent:anmeldung-erfassen",
+      "nachname": "intent:anmeldung-erfassen",
+      "email": "intent:anmeldung-erfassen",
+      "anzahl_personen": "intent:anmeldung-erfassen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Veranstaltungen mit angemeldeten Personen im Vergleich zu den maximalen Plätzen",
+      "Nächste Veranstaltungen nach Beginn",
+      "Neueste Anmeldungen",
+      "Veranstaltungen ohne Programmpunkte"
+    ],
+    "hints": [
+      "Anmeldelink und QR-Code je Veranstaltung stehen in der Übersicht bereit",
+      "Spielorte mit Karte sind auf der öffentlichen Programmseite sichtbar"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}
